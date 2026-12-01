@@ -1,0 +1,1 @@
+-- Here will go utility functions and common definitions for AoC
