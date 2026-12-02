@@ -1,0 +1,40 @@
+import Day2
+import Day2Opt
+
+def parseFile (path: System.FilePath) : IO String := do
+  let raw ← IO.FS.readFile path
+  let text := raw.replace "\r" "" |>.replace "\n" ""
+  if isValid text then
+    pure text
+  else
+    throw (IO.userError s!"Invalid characters in input file")
+
+def main (args : List String) : IO UInt32 := do
+  let verbose := args.contains "--verbose" || args.contains "-v"
+  let optimized := args.contains "--optimized" || args.contains "-o"
+
+  let distance := if optimized then Day2Opt.dist else Day2.dist
+  let rearrange := if optimized then Day2Opt.rearrange else Day2.dist ∘ Day2.rearrange
+
+  let program ← parseFile "Day2-1.txt"
+
+  if verbose then
+    IO.println s!"program = {program}"
+
+  let distStep1 := distance program
+  IO.println s!"distance1 = {distStep1}"
+
+  let distStep1Expected : Nat := 3914
+  if distStep1 != distStep1Expected then
+    IO.println s!"distStep1 = {distStep1}"
+    throw (IO.userError s!"Test failed: got {distStep1}, expected {distStep1Expected}")
+
+  let distStep2 := rearrange program
+  IO.println s!"distance2 = {distStep2}"
+
+  let distStep2Expected : Nat := 6451
+  if distStep2 != distStep2Expected then
+    IO.println s!"distStep2 = {distStep2}"
+    throw (IO.userError s!"Test failed: got {distStep2}, expected {distStep2Expected}")
+
+  pure 0
