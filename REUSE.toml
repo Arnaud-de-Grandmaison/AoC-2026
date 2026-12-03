@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: Apache-2.0
+
+version = 1
+
+[[annotations]]
+path = ["lake-manifest.json", "lean-toolchain"]
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = ["Day1-1.txt", "Day2-1.txt", "Day3-1.txt"]
+SPDX-FileComment = "Advent of Code puzzle inputs. No license is asserted by this project."

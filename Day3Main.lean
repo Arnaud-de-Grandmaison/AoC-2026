@@ -1,3 +1,5 @@
+-- SPDX-License-Identifier: Apache-2.0
+
 structure Map where
   private mk ::
   private data : Array Char

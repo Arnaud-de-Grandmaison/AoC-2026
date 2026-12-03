@@ -1,3 +1,5 @@
+-- SPDX-License-Identifier: Apache-2.0
+
 def waypoints : Array Char := #['r', 'o', 'y', 'g', 'b', 'v']
 
 -- Check that program only contains valid waypoints characters

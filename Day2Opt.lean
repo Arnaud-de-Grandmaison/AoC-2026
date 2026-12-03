@@ -1,3 +1,5 @@
+-- SPDX-License-Identifier: Apache-2.0
+
 /-
 This file contains an optimized implementation of the travel distance calculation for Day2,
 and proves its equivalence to the original implementation.
