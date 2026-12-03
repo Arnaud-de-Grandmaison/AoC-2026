@@ -3,6 +3,7 @@ version = "0.1.0"
 defaultTargets = [
   "day1",
   "day2",
+  "day3",
 ]
 
 [[lean_lib]]
@@ -19,3 +20,7 @@ roots = ["Day2", "Day2Opt"]
 [[lean_exe]]
 name = "day2"
 root = "Day2Main"
+
+[[lean_exe]]
+name = "day3"
+root = "Day3Main"
