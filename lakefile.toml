@@ -13,7 +13,7 @@ name = "AoC"
 
 [[lean_exe]]
 name = "day1"
-root = "Day1"
+root = "Day1Main"
 
 [[lean_lib]]
 name = "Day2Solutions"
