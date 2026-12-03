@@ -44,27 +44,29 @@ def parseFile (path: System.FilePath) : IO (List Nat) := do
   pure (lines.toList.map String.toNat!)
 
 def main (args : List String) : IO UInt32 := do
+  let appName := (← IO.appPath).fileStem.getD "aoc"
+  let log := fun (message : String) => IO.println s!"{appName}: {message}"
   let verbose := args.contains "--verbose" || args.contains "-v"
 
   let rankedIDs ← sortByFrequency <$> parseFile "Day1-1.txt"
 
   if verbose then
-    IO.println s!"rankedIDs = {rankedIDs}"
+    log s!"rankedIDs = {rankedIDs}"
 
   let resultStep1 := get3MostCommon rankedIDs
-  IO.println s!"result1 = {resultStep1}"
+  log s!"result1 = {resultStep1}"
 
   let resultStep1Expected : Nat := 39288496
   if resultStep1 != resultStep1Expected then
-    IO.println s!"resultStep1 = {resultStep1}"
+    log s!"resultStep1 = {resultStep1}"
     throw (IO.userError s!"Test failed: got {resultStep1}, expected {resultStep1Expected}")
 
   let resultStep2 := get3LeastCommon rankedIDs
-  IO.println s!"result2 = {resultStep2}"
+  log s!"result2 = {resultStep2}"
 
   let resultStep2Expected : Nat := 102181716
   if resultStep2 != resultStep2Expected then
-    IO.println s!"resultStep2 = {resultStep2}"
+    log s!"resultStep2 = {resultStep2}"
     throw (IO.userError s!"Test failed: got {resultStep2}, expected {resultStep2Expected}")
 
   pure 0

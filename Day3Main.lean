@@ -95,26 +95,28 @@ def parseFile (path : System.FilePath) : IO Map := do
   IO.ofExcept (Map.fromStringArray lines)
 
 def main (args : List String) : IO UInt32 := do
+  let appName := (← IO.appPath).fileStem.getD "aoc"
+  let log := fun (message : String) => IO.println s!"{appName}: {message}"
   let verbose := args.contains "--verbose" || args.contains "-v"
 
   let m <- parseFile "Day3-1.txt"
   if verbose then
-    IO.println s!"map = {m}"
+    log s!"map = {m}"
 
   let numSquaresStep1 := countSquares m
-  IO.println s!"countSquares = {numSquaresStep1}"
+  log s!"countSquares = {numSquaresStep1}"
 
   let numSquaresStep1Expected : Nat := 355
   if numSquaresStep1 != numSquaresStep1Expected then
-    IO.println s!"numSquaresStep1 = {numSquaresStep1}"
+    log s!"numSquaresStep1 = {numSquaresStep1}"
     throw (IO.userError s!"Test failed: got {numSquaresStep1}, expected {numSquaresStep1Expected}")
 
   let numSquaresStep2 := numSquaresStep1 + countRotatedSquares m
-  IO.println s!"countSquaresR = {numSquaresStep2}"
+  log s!"countSquaresR = {numSquaresStep2}"
 
   let numSquaresStep2Expected : Nat := 1573
   if numSquaresStep2 != numSquaresStep2Expected then
-    IO.println s!"numSquaresStep2 = {numSquaresStep2}"
+    log s!"numSquaresStep2 = {numSquaresStep2}"
     throw (IO.userError s!"Test failed: got {numSquaresStep2}, expected {numSquaresStep2Expected}")
 
   pure 0
