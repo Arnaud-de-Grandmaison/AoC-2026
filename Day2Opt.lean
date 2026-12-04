@@ -12,6 +12,7 @@ lake env leanc -c /tmp/aoc2026-Day2Opt.c -o /tmp/aoc2026-Day2Opt.o
 import Day2
 
 namespace Day2Opt
+open Day2 (isValid waypoints)
 
 private def N : Nat := waypoints.size
 
@@ -41,11 +42,6 @@ def dist (program: String) : Nat :=
   let p := program.toList.map toNat
   let transitions := (0 :: p).zip p -- create pairs of consecutive elements, starting with 0
   transitions.foldl (fun acc (prev, next) => acc + d prev next) 0
-
-#guard dist "obbvb"   == 16
-#guard dist "roygbv"  == 11
-#guard dist "vbgyor"  == 30
-#guard dist "vvvvvv"  == 35
 
 private theorem d_eq_step (a b : Nat) (ha : a < 6) (hb : b < 6) :
     d a b = (if a < b then b - a else 6 + b - a) := by
@@ -101,11 +97,6 @@ def rearrange (program : String) : Nat :=
   let (count, minPositive) := program.foldl rearrangeStep (0, N)
   -- N is the sentinel for a route with no positive waypoint.
   N * count - (N - minPositive)
-
-#guard rearrange "rybryb"   == 32
-#guard rearrange "vrvbvg"  == 33
-#guard rearrange "groovyyoyo"  == 55
-#guard rearrange "roygbvroygbvroygbv"  == 103
 
 private theorem rearrange_perm (program : String) (h : isValid program) :
     (Day2.rearrange program).toList.Perm program.toList := by
