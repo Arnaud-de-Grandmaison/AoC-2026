@@ -22,30 +22,18 @@ def parseFile (path: System.FilePath) : IO (List Nat) := do
 end Day1
 
 def main (args : List String) : IO UInt32 := do
-  let appName := (← IO.appPath).fileStem.getD "aoc"
-  let log := fun (message : String) => IO.println s!"{appName}: {message}"
-  let verbose := args.contains "--verbose" || args.contains "-v"
+  let log ← AoC.mkLogger
 
   let rankedIDs ← Day1.sortByFrequency <$> Day1.parseFile "Day1-1.txt"
 
-  if verbose then
+  if AoC.isVerbose args then
     log s!"rankedIDs = {rankedIDs}"
 
   let resultStep1 := Day1.get3MostCommon rankedIDs
-  log s!"result1 = {resultStep1}"
-
-  let resultStep1Expected : Nat := 39288496
-  if resultStep1 != resultStep1Expected then
-    log s!"resultStep1 = {resultStep1}"
-    throw (IO.userError s!"Test failed: got {resultStep1}, expected {resultStep1Expected}")
+  AoC.checkAnswer log "result1" resultStep1 39288496
 
   let resultStep2 := Day1.get3LeastCommon rankedIDs
-  log s!"result2 = {resultStep2}"
-
-  let resultStep2Expected : Nat := 102181716
-  if resultStep2 != resultStep2Expected then
-    log s!"resultStep2 = {resultStep2}"
-    throw (IO.userError s!"Test failed: got {resultStep2}, expected {resultStep2Expected}")
+  AoC.checkAnswer log "result2" resultStep2 102181716
 
   pure 0
 

@@ -1,5 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 
+import AoC
+
 namespace Day3
 
 structure Map where
@@ -101,29 +103,17 @@ def parseFile (path : System.FilePath) : IO Map := do
 end Day3
 
 def main (args : List String) : IO UInt32 := do
-  let appName := (← IO.appPath).fileStem.getD "aoc"
-  let log := fun (message : String) => IO.println s!"{appName}: {message}"
-  let verbose := args.contains "--verbose" || args.contains "-v"
+  let log ← AoC.mkLogger
 
   let m <- Day3.parseFile "Day3-1.txt"
-  if verbose then
+  if AoC.isVerbose args then
     log s!"map = {m}"
 
   let numSquaresStep1 := Day3.countSquares m
-  log s!"countSquares = {numSquaresStep1}"
-
-  let numSquaresStep1Expected : Nat := 355
-  if numSquaresStep1 != numSquaresStep1Expected then
-    log s!"numSquaresStep1 = {numSquaresStep1}"
-    throw (IO.userError s!"Test failed: got {numSquaresStep1}, expected {numSquaresStep1Expected}")
+  AoC.checkAnswer log "countSquares" numSquaresStep1 355
 
   let numSquaresStep2 := numSquaresStep1 + Day3.countRotatedSquares m
-  log s!"countSquaresR = {numSquaresStep2}"
-
-  let numSquaresStep2Expected : Nat := 1573
-  if numSquaresStep2 != numSquaresStep2Expected then
-    log s!"numSquaresStep2 = {numSquaresStep2}"
-    throw (IO.userError s!"Test failed: got {numSquaresStep2}, expected {numSquaresStep2Expected}")
+  AoC.checkAnswer log "countSquaresR" numSquaresStep2 1573
 
   pure 0
 

@@ -1,5 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 
+import AoC
+
 namespace Day4
 
 abbrev BarCode := Array (Option Char)
@@ -48,29 +50,17 @@ def solve (b : BarCode) : String := Id.run do
 end Day4
 
 def main (args : List String) : IO UInt32 := do
-  let appName := (← IO.appPath).fileStem.getD "aoc"
-  let log := fun (message : String) => IO.println s!"{appName}: {message}"
-  let verbose := args.contains "--verbose" || args.contains "-v"
+  let log ← AoC.mkLogger
 
   let barcodes <- Day4.parseFile "Day4-1.txt"
-  if verbose then
+  if AoC.isVerbose args then
     log s!"barcodes = {barcodes}"
 
   let numInstructionsStep1 := barcodes.map Day4.solve |>.map String.length |>.sum
-  log s!"numInstructionsStep1 = {numInstructionsStep1}"
-
-  let numInstructionsStep1Expected : Nat := 7924
-  if numInstructionsStep1 != numInstructionsStep1Expected then
-    log s!"numInstructionsStep1 = {numInstructionsStep1}"
-    throw (IO.userError s!"Test failed: got {numInstructionsStep1}, expected {numInstructionsStep1Expected}")
+  AoC.checkAnswer log "numInstructionsStep1" numInstructionsStep1 7924
 
   let numInstructionsStep2 := Day4.concatenate barcodes |> Day4.solve |> String.length
-  log s!"numInstructionsStep2 = {numInstructionsStep2}"
-
-  let numInstructionsStep2Expected : Nat := 1872
-  if numInstructionsStep2 != numInstructionsStep2Expected then
-    log s!"numInstructionsStep2 = {numInstructionsStep2}"
-    throw (IO.userError s!"Test failed: got {numInstructionsStep2}, expected {numInstructionsStep2Expected}")
+  AoC.checkAnswer log "numInstructionsStep2" numInstructionsStep2 1872
 
   pure 0
 

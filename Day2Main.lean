@@ -1,5 +1,6 @@
 -- SPDX-License-Identifier: Apache-2.0
 
+import AoC
 import Day2
 import Day2Opt
 
@@ -16,9 +17,7 @@ def parseFile (path: System.FilePath) : IO String := do
 end Day2
 
 def main (args : List String) : IO UInt32 := do
-  let appName := (← IO.appPath).fileStem.getD "aoc"
-  let log := fun (message : String) => IO.println s!"{appName}: {message}"
-  let verbose := args.contains "--verbose" || args.contains "-v"
+  let log ← AoC.mkLogger
   let optimized := args.contains "--optimized" || args.contains "-o"
 
   let distance := if optimized then Day2Opt.dist else Day2.dist
@@ -26,24 +25,14 @@ def main (args : List String) : IO UInt32 := do
 
   let program ← Day2.parseFile "Day2-1.txt"
 
-  if verbose then
+  if AoC.isVerbose args then
     log s!"program = {program}"
 
   let distStep1 := distance program
-  log s!"distance1 = {distStep1}"
-
-  let distStep1Expected : Nat := 3914
-  if distStep1 != distStep1Expected then
-    log s!"distStep1 = {distStep1}"
-    throw (IO.userError s!"Test failed: got {distStep1}, expected {distStep1Expected}")
+  AoC.checkAnswer log "distance1" distStep1 3914
 
   let distStep2 := rearrange program
-  log s!"distance2 = {distStep2}"
-
-  let distStep2Expected : Nat := 6451
-  if distStep2 != distStep2Expected then
-    log s!"distStep2 = {distStep2}"
-    throw (IO.userError s!"Test failed: got {distStep2}, expected {distStep2Expected}")
+  AoC.checkAnswer log "distance2" distStep2 6451
 
   pure 0
 
