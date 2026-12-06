@@ -12,6 +12,6 @@ def isVerbose (args : List String) : Bool :=
 def checkAnswer {T: Type} [ToString T] [BEq T] (log : String → IO Unit) (label : String) (actual expected : T) : IO Unit := do
   log s!"{label} = {actual}"
   if actual != expected then
-    throw (IO.userError s!"Test failed: got {actual}, expected {expected}")
+    throw (IO.userError s!"Test failed for {label}: got {actual}, expected {expected}")
 
 end AoC
