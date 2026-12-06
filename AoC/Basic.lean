@@ -9,7 +9,7 @@ def mkLogger : IO (String → IO Unit) := do
 def isVerbose (args : List String) : Bool :=
   args.contains "--verbose" || args.contains "-v"
 
-def checkAnswer (log : String → IO Unit) (label : String) (actual expected : Nat) : IO Unit := do
+def checkAnswer {T: Type} [ToString T] [BEq T] (log : String → IO Unit) (label : String) (actual expected : T) : IO Unit := do
   log s!"{label} = {actual}"
   if actual != expected then
     throw (IO.userError s!"Test failed: got {actual}, expected {expected}")
