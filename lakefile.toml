@@ -12,13 +12,8 @@ defaultTargets = [
   "day7",
   "day8",
   "day9",
+  "day10",
 ]
-
-[[require]]
-name = "Regex"
-git = "https://github.com/pandaman64/lean-regex"
-rev = "v4.32.0"
-subDir = "regex"
 
 [[lean_lib]]
 name = "AoC"
@@ -62,3 +57,7 @@ root = "Day8Main"
 [[lean_exe]]
 name = "day9"
 root = "Day9Main"
+
+[[lean_exe]]
+name = "day10"
+root = "Day10Main"
