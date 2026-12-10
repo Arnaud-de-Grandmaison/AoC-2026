@@ -1,7 +1,6 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 import AoC
-import Std.Data.HashMap
 
 namespace Day10
 
@@ -39,16 +38,12 @@ def Direction.toChar : Direction → Char
 | Right => 'R'
 
 structure Map where
-  -- Our map is represented as an adjacency list
-  adj : Std.HashMap (Int × Int) (List (Int × Int)) := {}
+  adj : AoC.Graph (Int × Int) := {}
   robots : List (Int × Int) := []
   shelters : List (Int × Int) := []
   width : Nat := 0
   height : Nat := 0
 deriving Repr, Inhabited
-
-def Map.insert_edge (m : Map) (source dest : Int × Int) : Map :=
-  { m with adj := m.adj.insert dest (m.adj.getD dest [] ++ [source]) }
 
 def Map.parse(lines: List String) : Map := Id.run do
   let t : Array (Array Char) := lines.toArray.map fun line => line.foldl (init := #[]) Array.push
@@ -84,30 +79,13 @@ def Map.parse(lines: List String) : Map := Id.run do
                 rw [all_rows_eq_width ny.toNat hyBound]
                 omega
               if isWalkable (t[ny.toNat][nx.toNat]'hxBound) then
-                m := Map.insert_edge m (x, y) (nx, ny)
+                -- Add this cell to its neighbor's list in row-major order.
+                m := { m with adj := m.adj.insertDirectedEdge (nx, ny) (x, y) }
         if tile == '@' then robots := (x, y) :: robots
         if tile == 'S' then shelters := (x, y) :: shelters
     { m with robots := robots.reverse, shelters := shelters.reverse, width := width, height := height }
   else
     return panic! "Inconsistent row width"
-
-def Map.findShortestPath (m : Map) (start goal : Int × Int) : Option (List (Int × Int)) := Id.run do
-  let mut front := [[start]]
-  let mut back := []
-  let mut visited : Std.HashSet (Int × Int) := ({} : Std.HashSet _).insert start
-  while let (path@(position :: _)) :: rest := front do
-    front := rest
-    if position == goal then
-      return some path.reverse
-    for neighbor in m.adj.getD position [] do
-      unless visited.contains neighbor do
-        visited := visited.insert neighbor
-        back := (neighbor :: path) :: back
-    -- New paths are pushed onto the back in reverse arrival order.
-    if front.isEmpty then
-      front := back.reverse
-      back := []
-  none
 
 def pathToString (path : List (Int × Int)) : String :=
   let steps := List.zipWith (fun (x1, y1) (x2, y2) =>
@@ -119,7 +97,7 @@ def pathToString (path : List (Int × Int)) : String :=
 def solve1 (m : Map) : Nat := Id.run do
   let mut total  : Nat:= 0
   for (robot, shelter) in List.zip m.robots m.shelters do
-    match m.findShortestPath robot shelter with
+    match m.adj.shortestPath robot shelter with
     | some path => total := total + path.length - 1
     | none => ()
   total
@@ -147,7 +125,7 @@ def main (_args : List String) : IO UInt32 := do
 section Tests
 open Day10
 
-#guard (Map.parse ["@.S", "..."]).findShortestPath (0, 0) (2, 0) ==
+#guard (Map.parse ["@.S", "..."]).adj.shortestPath (0, 0) (2, 0) ==
   some [(0, 0), (1, 0), (2, 0)]
 
 def map1S : List String := [
@@ -187,9 +165,9 @@ def map3 := Map.parse map3S
 #guard map1.robots == [(1, 1), (7, 1), (13, 1)]
 #guard map1.shelters == [(5, 5), (11, 5), (17, 5)]
 
-#guard pathToString (map1.findShortestPath (1, 1) (5, 5)).get! == "DDDDRRRR"
-#guard pathToString (map1.findShortestPath (7, 1) (11, 5)).get! == "RRRRDDDD"
-#guard pathToString (map1.findShortestPath (13, 1) (17, 5)).get! == "DDDDRRUURRDD"
+#guard pathToString (map1.adj.shortestPath (1, 1) (5, 5)).get! == "DDDDRRRR"
+#guard pathToString (map1.adj.shortestPath (7, 1) (11, 5)).get! == "RRRRDDDD"
+#guard pathToString (map1.adj.shortestPath (13, 1) (17, 5)).get! == "DDDDRRUURRDD"
 #guard solve1 map1 == 28
 
 #guard map2.robots == [(1, 1), (7, 1), (13, 1), (19, 1)]

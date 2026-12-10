@@ -1,16 +1,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 import AoC
-import Std.Data.HashMap
 
 namespace Day6
 
-abbrev AdjacencyList := Std.HashMap Nat (List Nat)
-def emptyAdjacencyList : AdjacencyList := {}
-
-def AdjacencyList.insertEdge (g : AdjacencyList) (a b : Nat) : AdjacencyList :=
-  g.insert a (g.getD a [] ++ [b])
-   |>.insert b (g.getD b [] ++ [a])
+abbrev AdjacencyList := AoC.Graph Nat
 
 def connectedFromString (s : String) : Option (List (Nat × Nat)) := do
   let [source, destinations] := s.splitOn "-" | none
@@ -21,7 +15,7 @@ def connectedFromString (s : String) : Option (List (Nat × Nat)) := do
 -- Build an adjacency list representation of the graph from a list of edge strings.
 def buildAdjacencyList (xs : List String) : Option AdjacencyList := do
   let edges ← xs.mapM connectedFromString
-  return edges.flatten.foldl (fun g (a, b) => g.insertEdge a b) emptyAdjacencyList
+  return edges.flatten.foldl (fun g (a, b) => AoC.Graph.insertUndirectedEdge g a b) {}
 
 -- A corner in the grid will have exactly 2 adjacent cells
 def AdjacencyList.findCorners (al : AdjacencyList) : Vector Nat 4 :=
@@ -41,26 +35,11 @@ def parseFile (path : System.FilePath) : IO AdjacencyList := do
   | some grid => pure grid
   | none => throw (IO.userError s!"Failed to build grid from file: {path}")
 
-def AdjacencyList.distancesFrom (al : AdjacencyList) (start : Nat) : Std.HashMap Nat Nat := Id.run do
-  let mut distances := ({} : Std.HashMap Nat Nat).insert start 0
-  let mut frontier := [start]
-  let mut distance := 0
-  while !frontier.isEmpty do
-    distance := distance + 1
-    let mut next := []
-    for node in frontier do
-      for neighbor in al.getD node [] do
-        unless distances.contains neighbor do
-          distances := distances.insert neighbor distance
-          next := neighbor :: next
-    frontier := next
-  return distances
-
 -- The center is the unique cell at equal shortest-path distance from all four corners.
 def AdjacencyList.findCenter (al : AdjacencyList) : Option Nat := do
   let corners := al.findCorners
-  let otherDistances := [corners[1], corners[2], corners[3]].map (AdjacencyList.distancesFrom al)
-  let candidates := (AdjacencyList.distancesFrom al corners[0]).fold (fun acc node distance =>
+  let otherDistances := [corners[1], corners[2], corners[3]].map al.distancesFrom
+  let candidates := (al.distancesFrom corners[0]).fold (fun acc node distance =>
     if otherDistances.all (fun distances => distances.get? node == some distance) then
       node :: acc
     else acc
@@ -68,22 +47,6 @@ def AdjacencyList.findCenter (al : AdjacencyList) : Option Nat := do
   match candidates with
   | [center] => some center
   | _ => none
-
-def AdjacencyList.findShortestPath (al : AdjacencyList) (start : Nat) (goal : Nat) : List Nat := Id.run do
-  let mut frontier := [(start, [start])]
-  let mut visited := ({} : Std.HashSet Nat)
-  while !frontier.isEmpty do
-    let (node, path) := frontier.head!
-    frontier := frontier.tail
-    if node = goal then
-      return path
-    if visited.contains node then
-      continue
-    visited := visited.insert node
-    for neighbor in al.getD node [] do
-      unless visited.contains neighbor do
-        frontier := frontier.append [(neighbor, path ++ [neighbor])]
-  return []
 
 /-- Order the corners around the perimeter from an arbitrary starting corner. -/
 def AdjacencyList.findCornersArrangement (al : AdjacencyList) : Vector Nat 4 :=
@@ -102,8 +65,8 @@ def AdjacencyList.findCornersArrangement (al : AdjacencyList) : Vector Nat 4 :=
   | _, _ => panic! "Expected two adjacent corners and one opposite corner"
 
 def AdjacencyList.intersection (al : AdjacencyList) (i j exclude : Nat) : Option Nat :=
-  let top := al.getD i []
-  let left := al.getD j []
+  let top := al.neighbors i
+  let left := al.neighbors j
   top.find? (fun node => node != exclude && left.contains node)
 
 structure Grid (width : Nat) where
@@ -152,19 +115,19 @@ def fillGrid (corners : Vector Nat 4) (al : AdjacencyList) : Grid (gridWidth al)
   let size := gridWidth al
   let mut g := Grid.init size
   -- (0, 0) -> (0, size - 1)
-  let path := al.findShortestPath corners[0] corners[1]
+  let path := (al.shortestPath corners[0] corners[1]).getD []
   for (node, i) in path.zipIdx do
     g := g.set! 0 i (some node)
   -- (0, size - 1) -> (size - 1, size - 1)
-  let path := al.findShortestPath corners[1] corners[2]
+  let path := (al.shortestPath corners[1] corners[2]).getD []
   for (node, i) in path.zipIdx do
     g := g.set! i (size - 1) (some node)
   -- (size - 1, size - 1) -> (size - 1, 0)
-  let path := al.findShortestPath corners[2] corners[3]
+  let path := (al.shortestPath corners[2] corners[3]).getD []
   for (node, i) in path.zipIdx do
     g := g.set! (size - 1) (size - 1 - i) (some node)
   -- (size - 1, 0) -> (0, 0)
-  let path := al.findShortestPath corners[3] corners[0]
+  let path := (al.shortestPath corners[3] corners[0]).getD []
   for (node, i) in path.zipIdx do
     g := g.set! (size - 1 - i) 0 (some node)
   for hyRange : y in [1:size-1] do
@@ -261,9 +224,9 @@ def testAL := (buildAdjacencyList test).getD {}
 #guard gridWidth testAL = 3
 #guard testAL.findCenter = some 6
 
-#guard testAL.findShortestPath 1 7 = [1, 6, 8, 7]
-#guard testAL.findShortestPath 1 2 = [1, 4, 9, 2]
-#guard testAL.findShortestPath 1 3 = [1, 3]
+#guard testAL.shortestPath 1 7 = some [1, 6, 8, 7]
+#guard testAL.shortestPath 1 2 = some [1, 4, 9, 2]
+#guard testAL.shortestPath 1 3 = some [1, 3]
 
 #guard testAL.findCornersArrangement = #v[ 7, 3, 4, 2]
 
